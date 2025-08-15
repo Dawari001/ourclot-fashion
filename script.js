@@ -631,6 +631,11 @@ function loadCartPage() {
     if (cart.length === 0) {
         cartPageContent.innerHTML = `
             <div class="empty-cart-page">
+                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="empty-cart-icon">
+                    <path d="M9 22C9.55228 22 10 21.5523 10 21C10 20.4477 9.55228 20 9 20C8.44772 20 8 20.4477 8 21C8 21.5523 8.44772 22 9 22Z"></path>
+                    <path d="M20 22C20.5523 22 21 21.5523 21 21C21 20.4477 20.5523 20 20 20C19.4477 20 19 20.4477 19 21C19 21.5523 19.4477 22 20 22Z"></path>
+                    <path d="M1 1H5L7.68 14.39C7.77144 14.8504 8.02191 15.264 8.38755 15.5583C8.75318 15.8526 9.2107 16.009 9.68 16H19.4C19.8693 16.009 20.3268 15.8526 20.6925 15.5583C21.0581 15.264 21.3086 14.8504 21.4 14.39L23 6H6"></path>
+                </svg>
                 <h2>Your cart is empty</h2>
                 <p>Continue shopping to add items to your cart</p>
                 <button class="continue-shopping-btn animated-btn" onclick="window.location.href='index.html'">
@@ -641,39 +646,68 @@ function loadCartPage() {
         return;
     }
     
+    // Calculate totals
+    const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const shipping = subtotal > 150 ? 0 : 15;
+    const tax = subtotal * 0.08;
+    const total = subtotal + shipping + tax;
+    
     // Render cart items for full page view
     const cartHTML = `
-        <div class="cart-items-page">
+        <div class="cart-page-items">
             ${cart.map(item => `
-                <div class="cart-item-page">
-                    <div class="cart-item-image">
+                <div class="cart-page-item">
+                    <div class="cart-page-item-image">
                         <img src="${item.image}" alt="${item.name}">
                     </div>
-                    <div class="cart-item-details">
+                    <div class="cart-page-item-details">
                         <h3>${item.name}</h3>
                         <p>Size: ${item.size}</p>
-                        <p>Price: $${item.price}</p>
-                        <div class="quantity-controls">
-                            <button onclick="updateCartItemQuantity('${item.id}', '${item.size}', ${item.quantity - 1})">-</button>
-                            <span>${item.quantity}</span>
-                            <button onclick="updateCartItemQuantity('${item.id}', '${item.size}', ${item.quantity + 1})">+</button>
+                        <div class="cart-page-item-price">$${item.price.toFixed(2)}</div>
+                        <div class="cart-item-controls">
+                            <button class="cart-qty-btn" onclick="updateCartItemQuantity('${item.id}', '${item.size}', ${item.quantity - 1})">-</button>
+                            <span class="cart-item-quantity">${item.quantity}</span>
+                            <button class="cart-qty-btn" onclick="updateCartItemQuantity('${item.id}', '${item.size}', ${item.quantity + 1})">+</button>
                         </div>
                     </div>
-                    <div class="cart-item-total">
-                        $${(item.price * item.quantity).toFixed(2)}
+                    <div class="cart-page-item-actions">
+                        <div class="cart-page-item-total">$${(item.price * item.quantity).toFixed(2)}</div>
+                        <button class="remove-item animated-btn" onclick="removeFromCart('${item.id}', '${item.size}')" title="Remove item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M18 6L6 18M6 6l12 12"></path>
+                            </svg>
+                        </button>
                     </div>
-                    <button class="remove-item" onclick="removeFromCart('${item.id}', '${item.size}')">Remove</button>
                 </div>
             `).join('')}
         </div>
-        <div class="cart-summary">
-            <h3>Order Summary</h3>
-            <p>Total: $${cart.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2)}</p>
-            <button class="checkout-btn animated-btn">Proceed to Checkout</button>
+        <div class="cart-page-total">
+            <h2>Order Summary</h2>
+            <div class="total-breakdown">
+                <span>Subtotal:</span>
+                <span>$${subtotal.toFixed(2)}</span>
+            </div>
+            <div class="total-breakdown">
+                <span>Shipping:</span>
+                <span>${shipping === 0 ? 'Free' : '$' + shipping.toFixed(2)}</span>
+            </div>
+            <div class="total-breakdown">
+                <span>Tax:</span>
+                <span>$${tax.toFixed(2)}</span>
+            </div>
+            <div class="total-final">
+                <span>Total:</span>
+                <span>$${total.toFixed(2)}</span>
+            </div>
+            <button class="checkout-btn animated-btn" onclick="proceedToCheckout()">Proceed to Checkout</button>
         </div>
     `;
     
     cartPageContent.innerHTML = cartHTML;
+}
+
+function proceedToCheckout() {
+    alert('Checkout functionality would redirect to payment processing.\n\nTotal items: ' + cart.length + '\nTotal amount: $' + cart.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2));
 }
 
 // Search functionality (basic implementation)
@@ -718,3 +752,115 @@ function initializeCart() {
 
 // Call initialize cart on load
 initializeCart();
+
+// Initialize page-specific functionality
+document.addEventListener('DOMContentLoaded', function() {
+    updateCartCount();
+    
+    // Load cart page if on cart page
+    if (window.location.pathname.includes('cart.html')) {
+        loadCartPage();
+    }
+    
+    // Update cart count when cart changes
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'cart') {
+            cart = JSON.parse(e.newValue || '[]');
+            updateCartCount();
+            if (window.location.pathname.includes('cart.html')) {
+                loadCartPage();
+            }
+        }
+    });
+});
+
+// Login Modal Functions
+function showLoginModal() {
+    const modal = document.getElementById('loginModal');
+    if (modal) {
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeLoginModal() {
+    const modal = document.getElementById('loginModal');
+    if (modal) {
+        modal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+}
+
+function loginWithGoogle() {
+    // Placeholder for Google OAuth integration
+    alert('Google login would be implemented here with OAuth 2.0');
+    closeLoginModal();
+}
+
+function loginWithApple() {
+    // Placeholder for Apple Sign In integration
+    alert('Apple Sign In would be implemented here with Apple ID service');
+    closeLoginModal();
+}
+
+function showSignupModal() {
+    // For now, just switch to signup text
+    const modalTitle = document.querySelector('#loginModal .modal-header h2');
+    const submitBtn = document.querySelector('#loginModal .login-submit-btn');
+    const footerText = document.querySelector('#loginModal .login-footer p');
+    
+    if (modalTitle) modalTitle.textContent = 'Sign Up for OurClot';
+    if (submitBtn) submitBtn.textContent = 'Sign Up';
+    if (footerText) footerText.innerHTML = 'Already have an account? <a href="#" onclick="showLoginModal()">Sign in</a>';
+}
+
+// Contact and Info Modal Functions
+function showContactModal() {
+    alert('Contact us at: support@ourclot.com\nPhone: +1 (555) 123-4567\nWhatsApp: +1 (555) 123-4567');
+}
+
+function showSizeGuideModal() {
+    alert('Size Guide:\n\nClothing:\nXS: 32-34 inches\nS: 34-36 inches\nM: 36-38 inches\nL: 38-40 inches\nXL: 40-42 inches\n\nShoes:\n5-10 US sizes available\n\nJewelry:\nMost items are one size fits all');
+}
+
+function showShippingModal() {
+    alert('Shipping Information:\n\n• Free shipping on orders over $150\n• Standard delivery: 5-7 business days\n• Express delivery: 2-3 business days\n• International shipping available\n• Tracking provided for all orders');
+}
+
+function showReturnsModal() {
+    alert('Returns Policy:\n\n• 30-day return window\n• Items must be in original condition\n• Free returns for defective items\n• Return shipping may apply\n• Contact us to initiate returns');
+}
+
+function showFAQModal() {
+    alert('Frequently Asked Questions:\n\nQ: How do I track my order?\nA: Check your email for tracking information\n\nQ: What payment methods do you accept?\nA: Credit cards, PayPal, Apple Pay, Google Pay\n\nQ: Do you ship internationally?\nA: Yes, worldwide shipping available\n\nQ: How do I change my order?\nA: Contact us within 24 hours');
+}
+
+// Newsletter subscription
+document.addEventListener('DOMContentLoaded', function() {
+    const newsletterForms = document.querySelectorAll('.newsletter-form');
+    newsletterForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = this.querySelector('input[type="email"]').value;
+            if (email) {
+                alert(`Thank you for subscribing to OurClot newsletter!\nEmail: ${email}`);
+                this.reset();
+            }
+        });
+    });
+});
+
+// Close modal when clicking outside
+document.addEventListener('click', function(e) {
+    const modal = document.getElementById('loginModal');
+    if (modal && e.target === modal) {
+        closeLoginModal();
+    }
+});
+
+// ESC key to close modal
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeLoginModal();
+    }
+});
