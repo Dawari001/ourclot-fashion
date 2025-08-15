@@ -710,19 +710,133 @@ function proceedToCheckout() {
     alert('Checkout functionality would redirect to payment processing.\n\nTotal items: ' + cart.length + '\nTotal amount: $' + cart.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2));
 }
 
-// Search functionality (basic implementation)
-function performSearch(query) {
-    if (!query) return [];
+// Enhanced Search functionality
+function performSearch() {
+    const searchInput = document.getElementById('searchInput');
+    const query = searchInput ? searchInput.value.trim() : '';
+    
+    if (!query) {
+        alert('Please enter a search term');
+        return;
+    }
     
     const allProducts = [];
     Object.values(products).forEach(categoryProducts => {
         allProducts.push(...categoryProducts);
     });
     
-    return allProducts.filter(product => 
+    const results = allProducts.filter(product => 
         product.name.toLowerCase().includes(query.toLowerCase()) ||
-        product.description.toLowerCase().includes(query.toLowerCase())
+        product.description.toLowerCase().includes(query.toLowerCase()) ||
+        product.category.toLowerCase().includes(query.toLowerCase())
     );
+    
+    if (results.length === 0) {
+        alert(`No products found for "${query}". Try searching for clothing, shoes, or jewelry.`);
+        return;
+    }
+    
+    // Display search results
+    displaySearchResults(results, query);
+}
+
+function displaySearchResults(results, query) {
+    // Create search results page content
+    const searchResultsHTML = `
+        <div class="search-results-page">
+            <div class="container">
+                <h1 class="page-title">Search Results for "${query}"</h1>
+                <p class="search-info">Found ${results.length} product${results.length !== 1 ? 's' : ''}</p>
+                <div class="products-grid">
+                    ${results.map(product => `
+                        <div class="product-card animated-card">
+                            <div class="product-image">
+                                <img src="${product.image}" alt="${product.name}">
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-name">${product.name}</h3>
+                                <p class="product-description">${product.description}</p>
+                                <div class="product-price">$${product.price}</div>
+                                <div class="product-actions">
+                                    <button class="add-to-cart-btn animated-btn" onclick="addToCart('${product.id}', '${product.name}', ${product.price}, '${product.image}')">
+                                        Add to Cart
+                                    </button>
+                                    <button class="share-btn animated-btn" onclick="shareProduct('${product.id}', '${product.name}')">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/>
+                                        </svg>
+                                        Share
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="search-actions">
+                    <button class="animated-btn" onclick="clearSearch()">Clear Search</button>
+                    <button class="animated-btn" onclick="window.location.href='index.html'">Back to Home</button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Replace page content with search results
+    document.body.innerHTML = searchResultsHTML;
+    
+    // Re-add navigation and scripts
+    const nav = `
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+                    <img src="assets/crown-logo.svg" alt="Crown Logo" class="logo-img">
+                    <span class="logo-text">OurClot</span>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html" class="nav-link">Home</a></li>
+                    <li><a href="clothing.html" class="nav-link">Clothing</a></li>
+                    <li><a href="shoes.html" class="nav-link">Shoes</a></li>
+                    <li><a href="jewelry.html" class="nav-link">Jewelry</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <div class="search-container">
+                        <input type="text" class="search-input" placeholder="Search products..." id="searchInput" value="${query}">
+                        <button class="search-btn animated-btn" onclick="performSearch()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <button class="cart-btn animated-btn" onclick="window.location.href='cart.html'">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M9 22C9.55228 22 10 21.5523 10 21C10 20.4477 9.55228 20 9 20C8.44772 20 8 20.4477 8 21C8 21.5523 8.44772 22 9 22Z"></path>
+                            <path d="M20 22C20.5523 22 21 21.5523 21 21C21 20.4477 20.5523 20 20 20C19.4477 20 19 20.4477 19 21C19 21.5523 19.4477 22 20 22Z"></path>
+                            <path d="M1 1H5L7.68 14.39C7.77144 14.8504 8.02191 15.264 8.38755 15.5583C8.75318 15.8526 9.2107 16.009 9.68 16H19.4C19.8693 16.009 20.3268 15.8526 20.6925 15.5583C21.0581 15.264 21.3086 14.8504 21.4 14.39L23 6H6"></path>
+                        </svg>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </button>
+                    <button class="login-btn animated-btn" onclick="showLoginModal()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        Login/Sign Up
+                    </button>
+                </div>
+            </div>
+        </nav>
+    `;
+    
+    document.body.insertAdjacentHTML('afterbegin', nav);
+    updateCartCount();
+}
+
+function clearSearch() {
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+        searchInput.value = '';
+    }
+    window.location.href = 'index.html';
 }
 
 // Utility functions
@@ -803,15 +917,43 @@ function loginWithApple() {
     closeLoginModal();
 }
 
-function showSignupModal() {
-    // For now, just switch to signup text
-    const modalTitle = document.querySelector('#loginModal .modal-header h2');
-    const submitBtn = document.querySelector('#loginModal .login-submit-btn');
-    const footerText = document.querySelector('#loginModal .login-footer p');
+// Auth Tab Functions
+function showLoginTab() {
+    const tabs = document.querySelectorAll('.auth-tab');
+    tabs.forEach(tab => tab.classList.remove('active'));
+    event.target.classList.add('active');
     
-    if (modalTitle) modalTitle.textContent = 'Sign Up for OurClot';
-    if (submitBtn) submitBtn.textContent = 'Sign Up';
-    if (footerText) footerText.innerHTML = 'Already have an account? <a href="#" onclick="showLoginModal()">Sign in</a>';
+    // Update UI for login
+    document.getElementById('modalTitle').textContent = 'Welcome Back';
+    document.getElementById('nameGroup').style.display = 'none';
+    document.getElementById('confirmPasswordGroup').style.display = 'none';
+    document.getElementById('submitBtn').textContent = 'Sign In';
+    document.getElementById('googleBtnText').textContent = 'Sign in with Google';
+    document.getElementById('appleBtnText').textContent = 'Sign in with Apple';
+}
+
+function showSignupTab() {
+    const tabs = document.querySelectorAll('.auth-tab');
+    tabs.forEach(tab => tab.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    // Update UI for signup
+    document.getElementById('modalTitle').textContent = 'Join OurClot';
+    document.getElementById('nameGroup').style.display = 'block';
+    document.getElementById('confirmPasswordGroup').style.display = 'block';
+    document.getElementById('submitBtn').textContent = 'Sign Up';
+    document.getElementById('googleBtnText').textContent = 'Sign up with Google';
+    document.getElementById('appleBtnText').textContent = 'Sign up with Apple';
+}
+
+function showSignupModal() {
+    showLoginModal();
+    setTimeout(() => {
+        const signupTab = document.querySelector('.auth-tab:last-child');
+        if (signupTab) {
+            signupTab.click();
+        }
+    }, 100);
 }
 
 // Contact and Info Modal Functions
@@ -862,5 +1004,116 @@ document.addEventListener('click', function(e) {
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         closeLoginModal();
+    }
+});
+
+// Social Sharing Functions
+function shareProduct(productId, productName) {
+    const productUrl = `${window.location.origin}/product.html?id=${productId}`;
+    const shareText = `Check out this amazing ${productName} from OurClot! 💎✨`;
+    
+    // Check if Web Share API is supported
+    if (navigator.share) {
+        navigator.share({
+            title: `${productName} - OurClot`,
+            text: shareText,
+            url: productUrl
+        }).catch(err => console.log('Error sharing:', err));
+    } else {
+        // Fallback to manual sharing options
+        showShareModal(productUrl, shareText, productName);
+    }
+}
+
+function showShareModal(url, text, productName) {
+    const shareOptions = `
+        <div class="share-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 3000;">
+            <div class="share-content" style="background: white; padding: 30px; border-radius: 15px; max-width: 400px; width: 90%;">
+                <h3 style="margin-bottom: 20px; color: var(--rose-gold-accent);">Share ${productName}</h3>
+                <div class="share-buttons" style="display: flex; flex-direction: column; gap: 15px;">
+                    <button onclick="shareToWhatsApp('${encodeURIComponent(text + ' ' + url)}')" style="background: #25D366; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.891 3.488"/>
+                        </svg>
+                        Share on WhatsApp
+                    </button>
+                    <button onclick="shareToInstagram('${encodeURIComponent(text)}')" style="background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%); color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                        </svg>
+                        Share on Instagram
+                    </button>
+                    <button onclick="shareToTikTok('${encodeURIComponent(text)}')" style="background: #000; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
+                        </svg>
+                        Share on TikTok
+                    </button>
+                    <button onclick="copyToClipboard('${url}')" style="background: var(--gray-dark); color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Copy Link
+                    </button>
+                    <button onclick="closeShareModal()" style="background: var(--gray-medium); color: var(--gray-dark); border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; margin-top: 10px;">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', shareOptions);
+}
+
+function shareToWhatsApp(text) {
+    window.open(`https://wa.me/?text=${text}`, '_blank');
+    closeShareModal();
+}
+
+function shareToInstagram(text) {
+    // Instagram doesn't have direct sharing URL, so copy text to clipboard
+    copyToClipboard(text);
+    alert('Text copied to clipboard! Open Instagram to paste and share.');
+    closeShareModal();
+}
+
+function shareToTikTok(text) {
+    // TikTok doesn't have direct sharing URL, so copy text to clipboard
+    copyToClipboard(text);
+    alert('Text copied to clipboard! Open TikTok to paste and share.');
+    closeShareModal();
+}
+
+function copyToClipboard(text) {
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Link copied to clipboard!');
+        });
+    } else {
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        alert('Link copied to clipboard!');
+    }
+    closeShareModal();
+}
+
+function closeShareModal() {
+    const shareModal = document.querySelector('.share-modal');
+    if (shareModal) {
+        shareModal.remove();
+    }
+}
+
+// Search on Enter key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && e.target.classList.contains('search-input')) {
+        performSearch();
     }
 });
