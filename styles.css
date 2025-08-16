@@ -1438,7 +1438,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .newsletter-btn {
-    padding: 12px 20px;
+    padding: 12px 22px;
+    margin: 12px 22px;
     font-size: 0.9rem;
     white-space: nowrap;
 }

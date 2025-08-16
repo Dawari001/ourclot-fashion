@@ -958,7 +958,7 @@ function showSignupModal() {
 
 // Contact and Info Modal Functions
 function showContactModal() {
-    alert('Contact us at: support@ourclot.com\nPhone: +1 (555) 123-4567\nWhatsApp: +1 (555) 123-4567');
+    alert('Contact us at: support@ourclot.com\nPhone:+2348055392078\nWhatsApp:+2348055392078');
 }
 
 function showSizeGuideModal() {
